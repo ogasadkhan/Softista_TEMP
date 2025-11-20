@@ -1,0 +1,20 @@
+GitHub Crawler Summary
+======================================================================
+
+Total Repositories: 100
+Fork Repositories: 0
+Archived Repositories: 0
+Export Date: 2025-11-20T20:10:23.848846
+
+Top 10 Repositories by Stars:
+----------------------------------------------------------------------
+ 1. codecrafters-io/build-your-own-x                   - 440,619 stars
+ 2. freeCodeCamp/freeCodeCamp                          - 432,677 stars
+ 3. sindresorhus/awesome                               - 416,233 stars
+ 4. public-apis/public-apis                            - 379,690 stars
+ 5. EbookFoundation/free-programming-books             - 377,199 stars
+ 6. kamranahmedse/developer-roadmap                    - 343,995 stars
+ 7. jwasham/coding-interview-university                - 333,699 stars
+ 8. donnemartin/system-design-primer                   - 326,999 stars
+ 9. 996icu/996.ICU                                     - 274,868 stars
+10. vinta/awesome-python                               - 270,206 stars

@@ -1,0 +1,96 @@
+name: GitHub Crawler Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:  # Allow manual trigger
+  schedule:
+    # Run daily at 00:00 UTC to keep data fresh
+    - cron: '0 0 * * *'
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    
+    # PostgreSQL service container
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: github_crawler
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Setup PostgreSQL schema
+        env:
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          DATABASE_NAME: github_crawler
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+        run: |
+          python setup_postgres.py
+      
+      - name: Crawl GitHub stars
+        env:
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          DATABASE_NAME: github_crawler
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_REPOS: 100000
+        run: |
+          python crawl_stars.py
+      
+      - name: Export database contents
+        env:
+          DATABASE_HOST: localhost
+          DATABASE_PORT: 5432
+          DATABASE_NAME: github_crawler
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: postgres
+        run: |
+          python export_data.py
+      
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: crawled-data-${{ github.run_number }}
+          path: output/
+          retention-days: 30
+      
+      - name: Display summary
+        run: |
+          echo "==================================="
+          echo "Crawl Summary"
+          echo "==================================="
+          cat output/summary.txt
+          echo ""
+          echo "==================================="
+          echo "Files generated:"
+          ls -lh output/
